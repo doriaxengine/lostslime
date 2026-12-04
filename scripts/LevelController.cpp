@@ -43,7 +43,7 @@ void LevelController::start() {
     }
     backgroundEntity = scene->findEntity("Background");
 
-    PlayerController* hero = findScript<PlayerController>(scene, heroEntity, "PlayerController");
+    PlayerController* hero = scene->findScript<PlayerController>(heroEntity);
     if (!hero) {
         Log::error("LevelController: no Player bundle with a Hero sprite in the scene");
         return;
@@ -102,7 +102,7 @@ void LevelController::updateCamera(float dt, bool snap) {
     float viewWidth = (float)Engine::getCanvasWidth();
     float viewHeight = (float)Engine::getCanvasHeight();
 
-    PlayerController* hero = findScript<PlayerController>(scene, heroEntity, "PlayerController");
+    PlayerController* hero = scene->findScript<PlayerController>(heroEntity);
     float lookTarget = (hero && !hero->isFacingRight()) ? -lookAheadDistance : lookAheadDistance;
     lookAhead = snap ? lookTarget : lookAhead + (lookTarget - lookAhead) * std::min(1.0f, 2.5f * dt);
 
@@ -167,7 +167,7 @@ void LevelController::onUpdate() {
 
     if (GameState::respawnRequested) {
         GameState::respawnRequested = false;
-        PlayerController* hero = findScript<PlayerController>(scene, heroEntity, "PlayerController");
+        PlayerController* hero = scene->findScript<PlayerController>(heroEntity);
         if (hero) {
             hero->respawn(spawnPoint ? spawnPoint->getWorldPosition() : Vector3(160.0f, 320.0f, 0.0f));
             updateCamera(0.0f, true);

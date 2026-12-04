@@ -47,10 +47,7 @@ void MenuController::onUpdate() {
 void MenuController::focusPrimaryButton() {
     auto scripts = scene->getComponentArray<ScriptComponent>();
     for (size_t i = 0; i < scripts->size(); i++) {
-        for (auto& entry : scripts->getComponentFromIndex(i).scripts) {
-            if (entry.type == ScriptType::LUA || entry.className != "MenuButton" || !entry.instance) continue;
-
-            MenuButton* button = static_cast<MenuButton*>(entry.instance);
+        if (MenuButton* button = scene->findScript<MenuButton>(scripts->getEntity(i))) {
             if (button->action == primaryAction) {
                 button->setFocus();
                 return;

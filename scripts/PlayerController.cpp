@@ -394,14 +394,14 @@ void PlayerController::die() {
 }
 
 void PlayerController::touchPickup(Entity entity) {
-    Collectible* item = findScript<Collectible>(getScene(), entity, "Collectible");
+    Collectible* item = getScene()->findScript<Collectible>(entity);
     if (item) {
         item->collect();
     }
 }
 
 void PlayerController::touchDoor(Entity entity) {
-    ExitDoor* door = findScript<ExitDoor>(getScene(), entity, "ExitDoor");
+    ExitDoor* door = getScene()->findScript<ExitDoor>(entity);
     if (!door) return;
     if (door->tryEnter()) {
         GameState::levelCompleteRequested = true;
@@ -409,7 +409,7 @@ void PlayerController::touchDoor(Entity entity) {
 }
 
 void PlayerController::touchEnemy(Entity entity) {
-    Enemy* enemy = findScript<Enemy>(getScene(), entity, "Enemy");
+    Enemy* enemy = getScene()->findScript<Enemy>(entity);
     if (!enemy || enemy->isSquashed()) return;
 
     Vector3 feet = getWorldPosition();

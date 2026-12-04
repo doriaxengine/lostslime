@@ -5,7 +5,6 @@
 
 #include "Scene.h"
 #include "Entity.h"
-#include "ScriptComponent.h"
 
 // collision categories
 namespace Layer {
@@ -57,20 +56,6 @@ struct GameState {
     static int getBestScore();
     static void recordScore();
 };
-
-// C++ script instance of an entity, or nullptr
-template<typename T>
-T* findScript(doriax::Scene* scene, doriax::Entity entity, const char* className){
-    if (!scene || entity == NULL_ENTITY || !scene->isEntityCreated(entity)) return nullptr;
-    doriax::ScriptComponent* scripts = scene->findComponent<doriax::ScriptComponent>(entity);
-    if (!scripts) return nullptr;
-    for (auto& entry : scripts->scripts){
-        if (entry.type != doriax::ScriptType::LUA && entry.className == className && entry.instance){
-            return static_cast<T*>(entry.instance);
-        }
-    }
-    return nullptr;
-}
 
 // plays one of the Sounds bundle entities
 void playSound(doriax::Scene* scene, const std::string& name);
