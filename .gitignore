@@ -5,4 +5,5 @@ build
 .ci-build
 AGENTS.md
 CMakeLists.txt
+CMakeUserPresets.json
 UserSettings.xml
