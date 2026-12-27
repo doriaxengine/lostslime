@@ -223,6 +223,7 @@ members:
         pan: 0
         looping: true
         loopingPoint: 0
+        streaming: true
         protectVoice: true
         inaudibleBehaviorMustTick: false
         inaudibleBehaviorKill: false
