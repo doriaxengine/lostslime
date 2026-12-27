@@ -41,6 +41,7 @@ public:
     virtual ~LevelController();
 
     void onUpdate();
+    void onPostUpdate();
     void onSceneLoaded();
     void onKeyDown(int key, bool repeat, int mods);
     void onGamepadButtonDown(int id, int button);
@@ -54,6 +55,7 @@ private:
     void fadeOutMusic(float seconds);
 
     bool started = false;
+    bool snapCamera = false;
     float transitionTimer = -1.0f;
     float lookAhead = 0.0f;
     float shakePhase = 0.0f;

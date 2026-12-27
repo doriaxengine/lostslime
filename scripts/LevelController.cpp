@@ -21,6 +21,7 @@ using namespace doriax;
 
 LevelController::LevelController(Scene* scene, Entity entity): ScriptBase(scene, entity) {
     REGISTER_ENGINE_EVENT(onUpdate);
+    REGISTER_ENGINE_EVENT(onPostUpdate);
     REGISTER_ENGINE_EVENT(onSceneLoaded);
     REGISTER_ENGINE_EVENT(onKeyDown);
     REGISTER_ENGINE_EVENT(onGamepadButtonDown);
@@ -28,6 +29,7 @@ LevelController::LevelController(Scene* scene, Entity entity): ScriptBase(scene,
 
 LevelController::~LevelController() {
     UNREGISTER_ENGINE_EVENT(onUpdate);
+    UNREGISTER_ENGINE_EVENT(onPostUpdate);
     UNREGISTER_ENGINE_EVENT(onSceneLoaded);
     UNREGISTER_ENGINE_EVENT(onKeyDown);
     UNREGISTER_ENGINE_EVENT(onGamepadButtonDown);
@@ -53,7 +55,7 @@ void LevelController::start() {
     hero->respawn(spawn);
 
     setPaused(false);
-    updateCamera(0.0f, true);
+    snapCamera = true;
 
     Entity music = scene->findEntity("Music");
     if (music != NULL_ENTITY) {
@@ -170,7 +172,7 @@ void LevelController::onUpdate() {
         PlayerController* hero = scene->findScript<PlayerController>(heroEntity);
         if (hero) {
             hero->respawn(spawnPoint ? spawnPoint->getWorldPosition() : Vector3(160.0f, 320.0f, 0.0f));
-            updateCamera(0.0f, true);
+            snapCamera = true;
         }
     }
 
@@ -197,8 +199,12 @@ void LevelController::onUpdate() {
         GameState::recordScore();
         fadeOutMusic(transitionTimer);
     }
+}
 
-    if (GameState::paused) return;
+// once the hero has moved, so both are drawn in the same frame
+void LevelController::onPostUpdate() {
+    if (!started || GameState::paused || transitionTimer >= 0.0f) return;
 
-    updateCamera(dt, false);
+    updateCamera(Engine::getDeltatime(), snapCamera);
+    snapCamera = false;
 }
