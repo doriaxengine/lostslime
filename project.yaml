@@ -15,6 +15,7 @@ assetsDir: assets
 luaDir: .
 scriptDirs:
   - scripts
+physics3D: false
 application:
   name: Lost Slime
   identifier: org.doriax.lostslime
