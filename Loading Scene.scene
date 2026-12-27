@@ -3,25 +3,40 @@ name: Loading Scene
 scene:
   backgroundColor: [0.09, 0.11, 0.19, 1]
   shadowQuality: low
+  clusteredLighting: false
+  computeSkinning: false
   meshLodEnabled: true
   meshLodThreshold: 1
   depthPrepassEnabled: false
   lightState: off
   globalIlluminationIntensity: 0.1
   globalIlluminationColor: [1, 1, 1]
+  skyLightingIntensity: 1
+  skyLightingColor: [1, 1, 1]
   ambientLight2DIntensity: 1
   ambientLight2DColor: [1, 1, 1]
   shadow2DQuality: low
-  ssaoEnabled: false
-  ssaoRadius: 0.5
-  ssaoIntensity: 1
-  ssaoBias: 0.025
+  gtaoEnabled: false
+  gtaoRadius: 0.5
+  gtaoIntensity: 1
+  gtaoThinOccluders: 1
+  gtaoHalfResolution: false
   ssrEnabled: false
   ssrMaxDistance: 8
   ssrThickness: 0.5
   ssrMaxSteps: 48
   ssrIntensity: 1
   ssrBlur: 0
+  bloomEnabled: false
+  bloomThreshold: 0.8
+  bloomKnee: 0.5
+  bloomIntensity: 1
+  bloomRadius: 0.7
+  hdrEnabled: false
+  exposure: 1
+  gtaoFilterPath: auto
+  bloomFilterPath: auto
+  toneMapping: none
   gravity2D: [0, -9.81]
   gravity3D: [0, -9.81, 0]
   fixedResolutionEnabled: false
@@ -31,12 +46,14 @@ scene:
   enableUIEvents: not_set
 sceneType: scene_ui
 mainCamera: 0
+visibilityInherited: true
 maxValues:
   maxSubmeshes: 0
   maxTilemapTilesRect: 0
   maxTilemapTiles: 0
   maxExternalBuffers: 0
   maxSpriteFrames: 0
+  maxContainerBoxes: 0
   maxBones: 0
   maxShapes2D: 0
   maxShapePoints2D: 0
@@ -51,6 +68,12 @@ shaderKeys:
   - type: ui
     properties: 9
   - type: blit
+  - type: bloomdown
+  - type: bloomup
+  - type: tonemap
+  - type: bloomdowncompute
+  - type: bloomdowncompute
+    properties: 1
 cppScripts:
   - path: scripts/LoadingScreen.cpp
     headerPath: scripts/LoadingScreen.h
@@ -188,7 +211,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [93.80867, 85.10139, 950.19135, 535.8986]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -218,22 +242,14 @@ entities:
         cylindricalBillboard: false
       ui:
         primitiveType: triangles
-        vertexCount: 54
+        vertexCount: 48
         aabb:
           min: [0, 0, 0]
           max: [358, 46.666664, 0]
         worldAABB:
           min: [456, 240, 0]
           max: [814, 286.66666, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFuture.ttf|60#7
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [1, 1, 1, 1]
         automaticFlipY: true
         flipY: false
@@ -256,7 +272,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -328,7 +345,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [613.45435, 365.43652, 54.699524, 54.699554]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -365,15 +383,7 @@ entities:
         worldAABB:
           min: [584, 418, 0]
           max: [693, 439.77777, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFutureNarrow.ttf|28#8
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [0.7, 0.76, 0.9, 1]
         automaticFlipY: true
         flipY: false
@@ -396,7 +406,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -460,7 +471,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [486.96164, 486.8011, 307.68497, 10.256195]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -521,7 +533,8 @@ entities:
             usingAnchors: true
             panel: 0
             containerBoxIndex: -1
-            scissor: [486.96164, 486.8011, 307.68497, 10.256195]
+            expand: true
+            stretch: 1
             ignoreScissor: false
             ignoreEvents: true
           image:
@@ -549,3 +562,4 @@ entities:
       scaleaction:
         endScale: [0.05, 1, 1]
         startScale: [1, 1, 1]
+shaderKeysHash: dd41e17e34b67377765143d283ba2c553a1ee73d

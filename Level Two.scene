@@ -3,25 +3,40 @@ name: Level Two
 scene:
   backgroundColor: [0.53, 0.81, 0.98, 1]
   shadowQuality: low
+  clusteredLighting: false
+  computeSkinning: false
   meshLodEnabled: true
   meshLodThreshold: 1
   depthPrepassEnabled: false
   lightState: off
   globalIlluminationIntensity: 0.1
   globalIlluminationColor: [1, 1, 1]
+  skyLightingIntensity: 1
+  skyLightingColor: [1, 1, 1]
   ambientLight2DIntensity: 1
   ambientLight2DColor: [1, 1, 1]
   shadow2DQuality: low
-  ssaoEnabled: false
-  ssaoRadius: 0.5
-  ssaoIntensity: 1
-  ssaoBias: 0.025
+  gtaoEnabled: false
+  gtaoRadius: 0.5
+  gtaoIntensity: 1
+  gtaoThinOccluders: 1
+  gtaoHalfResolution: false
   ssrEnabled: false
   ssrMaxDistance: 8
   ssrThickness: 0.5
   ssrMaxSteps: 48
   ssrIntensity: 1
   ssrBlur: 0
+  bloomEnabled: false
+  bloomThreshold: 0.8
+  bloomKnee: 0.5
+  bloomIntensity: 1
+  bloomRadius: 0.7
+  hdrEnabled: false
+  exposure: 1
+  gtaoFilterPath: auto
+  bloomFilterPath: auto
+  toneMapping: none
   gravity2D: [0, -28]
   gravity3D: [0, -9.81, 0]
   fixedResolutionEnabled: false
@@ -31,13 +46,20 @@ scene:
   enableUIEvents: not_set
 sceneType: scene_2d
 mainCamera: 0
+visibilityInherited: true
 maxValues:
   maxSubmeshes: 1
   maxTilemapTilesRect: 44
   maxTilemapTiles: 351
   maxExternalBuffers: 0
   maxSpriteFrames: 7
+  maxContainerBoxes: 0
   maxBones: 128
+  maxShapes2D: 6
+  maxShapePoints2D: 4
+  maxShapes3D: 0
+  maxShapeVertices3D: 0
+  maxShapeIndices3D: 0
 shaderKeys:
   - type: points
     properties: 5
@@ -46,13 +68,50 @@ shaderKeys:
   - type: depth
   - type: depth
     properties: 129
+  - type: depth
+    properties: 32897
   - type: blit
+  - type: bloomdown
+  - type: bloomup
+  - type: tonemap
+  - type: bloomdowncompute
+  - type: bloomdowncompute
+    properties: 1
+  - type: pointparticles
+  - type: pointparticles
+    properties: 1
 childScenes:
   - id: 3
     startActive: true
   - id: 6
     startActive: false
 cppScripts:
+  - path: scripts/Collectible.cpp
+    headerPath: scripts/Collectible.h
+    className: Collectible
+    properties:
+      - name: kind
+        isPtr: false
+      - name: scoreValue
+        isPtr: false
+  - path: scripts/Enemy.cpp
+    headerPath: scripts/Enemy.h
+    className: Enemy
+    properties:
+      - name: canStomp
+        isPtr: false
+      - name: stompHeight
+        isPtr: false
+      - name: scoreValue
+        isPtr: false
+      - name: spriteFacesRight
+        isPtr: false
+  - path: scripts/ExitDoor.cpp
+    headerPath: scripts/ExitDoor.h
+    className: ExitDoor
+    properties:
+      - name: needsKey
+        isPtr: false
   - path: scripts/LevelController.cpp
     headerPath: scripts/LevelController.h
     className: LevelController
@@ -71,44 +130,33 @@ cppScripts:
         isPtr: false
       - name: backgroundParallax
         isPtr: false
+      - name: lookAheadDistance
+        isPtr: false
       - name: spawnPoint
         isPtr: true
         ptrTypeName: doriax::Object
-  - path: scripts/ExitDoor.cpp
-    headerPath: scripts/ExitDoor.h
-    className: ExitDoor
-    properties:
-      - name: needsKey
-        isPtr: false
-  - path: scripts/Collectible.cpp
-    headerPath: scripts/Collectible.h
-    className: Collectible
-    properties:
-      - name: kind
-        isPtr: false
-      - name: scoreValue
-        isPtr: false
-      - name: bobHeight
-        isPtr: false
-  - path: scripts/Enemy.cpp
-    headerPath: scripts/Enemy.h
-    className: Enemy
-    properties:
-      - name: speed
-        isPtr: false
-      - name: patrolDistance
-        isPtr: false
-      - name: flying
-        isPtr: false
-      - name: hoverHeight
-        isPtr: false
-      - name: stompHeight
-        isPtr: false
-      - name: scoreValue
-        isPtr: false
   - path: scripts/PlayerController.cpp
     headerPath: scripts/PlayerController.h
     className: PlayerController
+    properties:
+      - name: moveSpeed
+        isPtr: false
+      - name: jumpSpeed
+        isPtr: false
+      - name: maxFallSpeed
+        isPtr: false
+      - name: coyoteTime
+        isPtr: false
+      - name: jumpBufferTime
+        isPtr: false
+      - name: hurtInvulnerability
+        isPtr: false
+      - name: stompBounce
+        isPtr: false
+      - name: colliderWidth
+        isPtr: false
+      - name: fallDeathY
+        isPtr: false
 bundles:
   - bundles/Bee.bundle
   - bundles/Coin.bundle
@@ -167,6 +215,11 @@ entities:
                 type: Float
                 value: 0.3
                 defaultValue: 0.3
+              - name: lookAheadDistance
+                displayName: Look Ahead
+                type: Float
+                value: 110
+                defaultValue: 110
               - name: spawnPoint
                 displayName: Spawn Point
                 type: EntityReference
@@ -227,7 +280,7 @@ entities:
             textureRect: [0, 0, 1, 1]
             primitiveType: triangles
             vertexCount: 288
-            faceCulling: true
+            faceCulling: false
             textureShadow: false
             hasTexCoord1: true
             hasTexCoord2: false
@@ -242,7 +295,6 @@ entities:
             hasMorphTangent: false
         normAdjustJoint: 1
         normAdjustWeight: 1
-        morphWeights: [0, 0, 0, 0, 0, 0, 0, 0]
         aabb:
           min: [0, 0, 0]
           max: [3072, 1024, 0]
@@ -260,7 +312,7 @@ entities:
         lodBias: 1
         renderInReflectionProbes: true
         shadowsBillboard: false
-        transparent: false
+        transparent: true
         cullingMode: back
         windingOrder: ccw
       tilemap:
@@ -274,15 +326,19 @@ entities:
           - name: background_clouds
             submeshId: 0
             rect: [0, 0, 256, 256]
+            collision: true
           - name: background_color_desert
             submeshId: 0
             rect: [257, 0, 256, 256]
+            collision: true
           - name: background_fade_desert
             submeshId: 0
             rect: [257, 257, 256, 256]
+            collision: true
           - name: background_solid_sky
             submeshId: 0
             rect: [257, 771, 256, 256]
+            collision: true
         tiles:
           - name: background_color_desert
             rectId: 1
@@ -571,7 +627,7 @@ entities:
             textureRect: [0, 0, 1, 1]
             primitiveType: triangles
             vertexCount: 2106
-            faceCulling: true
+            faceCulling: false
             textureShadow: false
             hasTexCoord1: true
             hasTexCoord2: false
@@ -586,7 +642,6 @@ entities:
             hasMorphTangent: false
         normAdjustJoint: 1
         normAdjustWeight: 1
-        morphWeights: [0, 0, 0, 0, 0, 0, 0, 0]
         aabb:
           min: [0, 0, 0]
           max: [4608, 704, 0]
@@ -604,7 +659,7 @@ entities:
         lodBias: 1
         renderInReflectionProbes: true
         shadowsBillboard: false
-        transparent: false
+        transparent: true
         cullingMode: back
         windingOrder: ccw
       tilemap:
@@ -670,33 +725,43 @@ entities:
           - name: terrain_sand_block
             submeshId: 0
             rect: [390, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_bottom
             submeshId: 0
             rect: [455, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_bottom_left
             submeshId: 0
             rect: [520, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_bottom_right
             submeshId: 0
             rect: [585, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_center
             submeshId: 0
             rect: [650, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_left
             submeshId: 0
             rect: [715, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_right
             submeshId: 0
             rect: [780, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_top
             submeshId: 0
             rect: [845, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_top_left
             submeshId: 0
             rect: [910, 780, 64, 64]
+            collision: true
           - name: terrain_sand_block_top_right
             submeshId: 0
             rect: [975, 780, 64, 64]
+            collision: true
           - name: terrain_sand_cloud
             submeshId: 0
             rect: [1040, 780, 64, 64]
@@ -760,12 +825,15 @@ entities:
           - name: terrain_sand_vertical_bottom
             submeshId: 0
             rect: [845, 845, 64, 64]
+            collision: true
           - name: terrain_sand_vertical_middle
             submeshId: 0
             rect: [910, 845, 64, 64]
+            collision: true
           - name: terrain_sand_vertical_top
             submeshId: 0
             rect: [975, 845, 64, 64]
+            collision: true
           - name: water
             submeshId: 0
             rect: [195, 1105, 64, 64]
@@ -2536,6 +2604,10 @@ entities:
             height: 64
       body2d:
         type: static
+        affectedByWind: false
+        windDrag: 1
+        windLift: 0
+        windWake: false
         numShapes: 1
         shapes:
           - type: polygon
@@ -2547,6 +2619,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: false
             enableHitEvents: false
             contactEvents: false
@@ -2577,9 +2651,14 @@ entities:
         cylindricalBillboard: false
       body2d:
         type: static
+        affectedByWind: false
+        windDrag: 1
+        windLift: 0
+        windWake: false
         numShapes: 5
         shapes:
           - type: polygon
+            source: none
             pointA: [3520, 640]
             pointB: [3712, 704]
             radius: 0
@@ -2587,6 +2666,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: false
             enableHitEvents: false
             contactEvents: false
@@ -2601,6 +2682,7 @@ entities:
               - [3712, 704]
               - [3520, 704]
           - type: polygon
+            source: none
             pointA: [1600, 512]
             pointB: [1920, 576]
             radius: 0
@@ -2608,6 +2690,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: false
             enableHitEvents: false
             contactEvents: false
@@ -2622,6 +2706,7 @@ entities:
               - [1920, 576]
               - [1600, 576]
           - type: polygon
+            source: none
             pointA: [2880, 448]
             pointB: [3200, 512]
             radius: 0
@@ -2629,6 +2714,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: false
             enableHitEvents: false
             contactEvents: false
@@ -2643,6 +2730,7 @@ entities:
               - [3200, 512]
               - [2880, 512]
           - type: polygon
+            source: none
             pointA: [3712, 448]
             pointB: [3904, 512]
             radius: 0
@@ -2650,6 +2738,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: false
             enableHitEvents: false
             contactEvents: false
@@ -2664,6 +2754,7 @@ entities:
               - [3904, 512]
               - [3712, 512]
           - type: polygon
+            source: none
             pointA: [960, 384]
             pointB: [1152, 448]
             radius: 0
@@ -2671,6 +2762,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: false
             enableHitEvents: false
             contactEvents: false
@@ -2705,9 +2798,14 @@ entities:
         cylindricalBillboard: false
       body2d:
         type: static
+        affectedByWind: false
+        windDrag: 1
+        windLift: 0
+        windWake: false
         numShapes: 6
         shapes:
           - type: polygon
+            source: none
             pointA: [1670, 386]
             pointB: [1722, 414]
             radius: 0
@@ -2715,6 +2813,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: true
             enableHitEvents: false
             contactEvents: false
@@ -2729,6 +2829,7 @@ entities:
               - [1722, 414]
               - [1670, 414]
           - type: polygon
+            source: none
             pointA: [1734, 386]
             pointB: [1786, 414]
             radius: 0
@@ -2736,6 +2837,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: true
             enableHitEvents: false
             contactEvents: false
@@ -2750,6 +2853,7 @@ entities:
               - [1786, 414]
               - [1734, 414]
           - type: polygon
+            source: none
             pointA: [1798, 386]
             pointB: [1850, 414]
             radius: 0
@@ -2757,6 +2861,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: true
             enableHitEvents: false
             contactEvents: false
@@ -2771,6 +2877,7 @@ entities:
               - [1850, 414]
               - [1798, 414]
           - type: polygon
+            source: none
             pointA: [2950, 322]
             pointB: [3002, 350]
             radius: 0
@@ -2778,6 +2885,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: true
             enableHitEvents: false
             contactEvents: false
@@ -2792,6 +2901,7 @@ entities:
               - [3002, 350]
               - [2950, 350]
           - type: polygon
+            source: none
             pointA: [3014, 322]
             pointB: [3066, 350]
             radius: 0
@@ -2799,6 +2909,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: true
             enableHitEvents: false
             contactEvents: false
@@ -2813,6 +2925,7 @@ entities:
               - [3066, 350]
               - [3014, 350]
           - type: polygon
+            source: none
             pointA: [3078, 322]
             pointB: [3130, 350]
             radius: 0
@@ -2820,6 +2933,8 @@ entities:
             density: 1
             friction: 0.6
             restitution: 0
+            rollingResistance: 0
+            tangentSpeed: 0
             sensor: true
             enableHitEvents: false
             contactEvents: false
@@ -3336,3 +3451,4 @@ entities:
       bundle:
         name: Player
         path: bundles/Player.bundle
+shaderKeysHash: 6a41b136da9980d7e88d21a08f9d8ba51cf3fc61

@@ -3,25 +3,40 @@ name: HUD Scene
 scene:
   backgroundColor: [0.231, 0.298, 0.475, 1]
   shadowQuality: low
+  clusteredLighting: false
+  computeSkinning: false
   meshLodEnabled: true
   meshLodThreshold: 1
   depthPrepassEnabled: false
   lightState: off
   globalIlluminationIntensity: 0.1
   globalIlluminationColor: [1, 1, 1]
+  skyLightingIntensity: 1
+  skyLightingColor: [1, 1, 1]
   ambientLight2DIntensity: 1
   ambientLight2DColor: [1, 1, 1]
   shadow2DQuality: low
-  ssaoEnabled: false
-  ssaoRadius: 0.5
-  ssaoIntensity: 1
-  ssaoBias: 0.025
+  gtaoEnabled: false
+  gtaoRadius: 0.5
+  gtaoIntensity: 1
+  gtaoThinOccluders: 1
+  gtaoHalfResolution: false
   ssrEnabled: false
   ssrMaxDistance: 8
   ssrThickness: 0.5
   ssrMaxSteps: 48
   ssrIntensity: 1
   ssrBlur: 0
+  bloomEnabled: false
+  bloomThreshold: 0.8
+  bloomKnee: 0.5
+  bloomIntensity: 1
+  bloomRadius: 0.7
+  hdrEnabled: false
+  exposure: 1
+  gtaoFilterPath: auto
+  bloomFilterPath: auto
+  toneMapping: none
   gravity2D: [0, -9.81]
   gravity3D: [0, -9.81, 0]
   fixedResolutionEnabled: false
@@ -31,13 +46,20 @@ scene:
   enableUIEvents: not_set
 sceneType: scene_ui
 mainCamera: 0
+visibilityInherited: true
 maxValues:
   maxSubmeshes: 0
   maxTilemapTilesRect: 0
   maxTilemapTiles: 0
   maxExternalBuffers: 0
   maxSpriteFrames: 0
+  maxContainerBoxes: 0
   maxBones: 0
+  maxShapes2D: 0
+  maxShapePoints2D: 0
+  maxShapes3D: 0
+  maxShapeVertices3D: 0
+  maxShapeIndices3D: 0
 shaderKeys:
   - type: ui
     properties: 2
@@ -46,6 +68,12 @@ shaderKeys:
   - type: ui
     properties: 9
   - type: blit
+  - type: bloomdown
+  - type: bloomup
+  - type: tonemap
+  - type: bloomdowncompute
+  - type: bloomdowncompute
+    properties: 1
 cppScripts:
   - path: scripts/HudController.cpp
     headerPath: scripts/HudController.h
@@ -182,60 +210,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -275,7 +249,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [348.56656, 22.545834, 35.516663, 35.51671]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -304,60 +279,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -397,7 +318,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [385.44928, 22.545834, 35.516724, 35.51671]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -426,60 +348,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -519,7 +387,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [422.332, 22.545834, 35.516693, 35.51671]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -548,60 +417,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AABQQgAAUEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAUEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -641,7 +456,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [467.4109, 22.545834, 35.516663, 35.51671]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -670,60 +486,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAQEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAQEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAQEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAQEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AABAQgAAQEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AABAQgAAQEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAQEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAQEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -763,7 +525,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [1098.5153, 23.911852, 32.784668, 32.784653]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -792,69 +555,15 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 20
-          size: 240
-          count: 12
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 12
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 12
-              normalized: true
-              perInstance: false
-          data: AAAAAOA47kAAAAAAAAAgPgAAAAAAAJhB4DjuQAAAAAAAAEY+AAAAAAAAmEE4jtNBAAAAAAAARj4AABg9AAAAADiO00EAAAAAAAAgPgAAGD0AAMhBOI7TQQAAAAAAAAAAAAAAAAAAyEE4jtNBAAAAAAAAAAAAAAAAAADIQTiO00EAAAAAAAAAAAAAAAAAAMhBOI7TQQAAAAAAAAAAAAAAAAAABELgOO5AAAAAAAAASD4AAAAAAABQQuA47kAAAAAAAABuPgAAAAAAAFBCOI7TQQAAAAAAAG4+AAAYPQAABEI4jtNBAAAAAAAASD4AABg9
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 36
-          count: 18
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 18
-              normalized: true
-              perInstance: false
-          data: AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsA
-        minBufferCount: 256
-        minIndicesCount: 384
         primitiveType: triangles
-        vertexCount: 18
+        vertexCount: 12
         aabb:
           min: [0, 0, 0]
           max: [52, 26.444443, 0]
         worldAABB:
           min: [1203, 20, 0]
           max: [1255, 46.444443, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFuture.ttf|34#8
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [1, 1, 1, 1]
         automaticFlipY: true
         flipY: false
@@ -877,7 +586,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -910,52 +620,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 20
-          size: 80
-          count: 4
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 4
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 4
-              normalized: true
-              perInstance: false
-          data: AAAAAB7HAUEAAAAAAAAAAAAAAAAAALhBHscBQQAAAAAAADg9AAAAAAAAuEGP4/hBAAAAAAAAOD0AADg9AAAAAI/j+EEAAAAAAAAAAAAAOD0=
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 12
-          count: 6
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 6
-              normalized: true
-              perInstance: false
-          data: AAABAAIAAAACAAMA
-        minBufferCount: 256
-        minIndicesCount: 384
         primitiveType: triangles
         vertexCount: 6
         aabb:
@@ -964,15 +628,7 @@ entities:
         worldAABB:
           min: [626, 12, 0]
           max: [649, 43.111115, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFuture.ttf|40#2
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [1, 0.85, 0.25, 1]
         automaticFlipY: true
         flipY: false
@@ -995,7 +651,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -1028,69 +685,15 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 20
-          size: 880
-          count: 44
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 44
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 44
-              normalized: true
-              perInstance: false
-          data: AAAAAFhVlUAAAAAAAAAAAAAAAAAAADBBWFWVQAAAAAAAALA8AAAAAAAAMEFWVZVBAAAAAAAAsDwAAOA8AAAAAFZVlUEAAAAAAAAAAAAA4DwAAHBBWFWVQAAAAAAAAMA8AAAAAAAA0EFYVZVAAAAAAAAAOD0AAAAAAADQQVZVlUEAAAAAAAA4PQAA4DwAAHBBVlWVQQAAAAAAAMA8AADgPAAA8EFYVZVAAAAAAAAAQD0AAAAAAAAkQlhVlUAAAAAAAACMPQAAAAAAACRCVlWVQQAAAAAAAIw9AADgPAAA8EFWVZVBAAAAAAAAQD0AAOA8AAA0QlhVlUAAAAAAAABAPQAAAAAAAGBCWFWVQAAAAAAAAIw9AAAAAAAAYEJWVZVBAAAAAAAAjD0AAOA8AAA0QlZVlUEAAAAAAABAPQAA4DwAAHBCWFWVQAAAAAAAAJA9AAAAAAAAjkJYVZVAAAAAAAAAvD0AAAAAAACOQlZVlUEAAAAAAAC8PQAA4DwAAHBCVlWVQQAAAAAAAJA9AADgPAAAlkJWVZVBAAAAAAAAAAAAAAAAAACWQlZVlUEAAAAAAAAAAAAAAAAAAJZCVlWVQQAAAAAAAAAAAAAAAAAAlkJWVZVBAAAAAAAAAAAAAAAAAACiQlhVlUAAAAAAAADAPQAAAAAAALhCWFWVQAAAAAAAAOw9AAAAAAAAuEJWVZVBAAAAAAAA7D0AAOA8AACiQlZVlUEAAAAAAADAPQAA4DwAAMBCWFWVQAAAAAAAAPA9AAAAAAAAxkJYVZVAAAAAAAAA/D0AAAAAAADGQlZVlUEAAAAAAAD8PQAA4DwAAMBCVlWVQQAAAAAAAPA9AADgPAAAzkJYVZVAAAAAAAAAAD4AAAAAAADkQlhVlUAAAAAAAAAWPgAAAAAAAORCVlWVQQAAAAAAABY+AADgPAAAzkJWVZVBAAAAAAAAAD4AAOA8AADsQlhVlUAAAAAAAAAAPgAAAAAAAAFDWFWVQAAAAAAAABY+AAAAAAAAAUNWVZVBAAAAAAAAFj4AAOA8AADsQlZVlUEAAAAAAAAAPgAA4DwAAAVDWFWVQAAAAAAAABg+AAAAAAAAEENYVZVAAAAAAAAALj4AAAAAAAAQQ1ZVlUEAAAAAAAAuPgAA4DwAAAVDVlWVQQAAAAAAABg+AADgPA==
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 132
-          count: 66
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 66
-              normalized: true
-              perInstance: false
-          data: AAABAAIAAAACAAMABAAFAAYABAAGAAcACAAJAAoACAAKAAsADAANAA4ADAAOAA8AEAARABIAEAASABMAFAAVABYAFAAWABcAGAAZABoAGAAaABsAHAAdAB4AHAAeAB8AIAAhACIAIAAiACMAJAAlACYAJAAmACcAKAApACoAKAAqACsA
-        minBufferCount: 256
-        minIndicesCount: 384
         primitiveType: triangles
-        vertexCount: 66
+        vertexCount: 60
         aabb:
           min: [0, 0, 0]
           max: [144, 18.666668, 0]
         worldAABB:
           min: [566, 58, 0]
           max: [710, 76.66667, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFutureNarrow.ttf|24#10
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [1, 1, 1, 1]
         automaticFlipY: true
         flipY: false
@@ -1113,7 +716,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -1193,60 +797,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -1286,7 +836,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [358.12878, 314.87558, 87.42569, 87.42572]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -1315,60 +866,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAQwAAAEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -1408,7 +905,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [459.21475, 314.87558, 87.42569, 87.42572]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -1437,60 +935,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAA0EIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAA0EIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAA0EIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAA0EIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AADQQgAA0EIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AADQQgAA0EIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAA0EIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAA0EIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -1530,7 +974,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [416.8679, 415.96152, 71.03339, 71.03342]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -1559,60 +1004,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAEEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAEEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQwAAEEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAQQwAAEEMAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEMAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -1652,7 +1043,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [1090.319, 383.17694, 98.354004, 98.35394]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -1682,60 +1074,6 @@ entities:
             fakeBillboard: false
             cylindricalBillboard: false
           ui:
-            buffer:
-              type: vertex_buffer
-              usage: dynamic
-              stride: 36
-              size: 576
-              count: 16
-              renderAttributes: true
-              instanceBuffer: false
-              attributes:
-                - type: position
-                  dataType: float
-                  bufferName: ""
-                  elements: 3
-                  offset: 0
-                  count: 16
-                  normalized: true
-                  perInstance: false
-                - type: texcoord1
-                  dataType: float
-                  bufferName: ""
-                  elements: 2
-                  offset: 12
-                  count: 16
-                  normalized: true
-                  perInstance: false
-                - type: color
-                  dataType: float
-                  bufferName: ""
-                  elements: 4
-                  offset: 20
-                  count: 16
-                  normalized: true
-                  perInstance: false
-              data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-            indices:
-              type: index_buffer
-              usage: dynamic
-              stride: 2
-              size: 108
-              count: 54
-              renderAttributes: true
-              instanceBuffer: false
-              attributes:
-                - type: index
-                  dataType: unsigned_short
-                  bufferName: ""
-                  elements: 1
-                  offset: 0
-                  count: 54
-                  normalized: true
-                  perInstance: false
-              data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-            minBufferCount: 0
-            minIndicesCount: 0
             primitiveType: triangles
             vertexCount: 54
             aabb:
@@ -1775,7 +1113,8 @@ entities:
             usingAnchors: true
             panel: 0
             containerBoxIndex: -1
-            scissor: [1114.9075, 407.7654, 49.177124, 49.17697]
+            expand: true
+            stretch: 1
             ignoreScissor: false
             ignoreEvents: true
           image:
@@ -1804,60 +1143,6 @@ entities:
         fakeBillboard: false
         cylindricalBillboard: false
       ui:
-        buffer:
-          type: vertex_buffer
-          usage: dynamic
-          stride: 36
-          size: 576
-          count: 16
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: position
-              dataType: float
-              bufferName: ""
-              elements: 3
-              offset: 0
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: texcoord1
-              dataType: float
-              bufferName: ""
-              elements: 2
-              offset: 12
-              count: 16
-              normalized: true
-              perInstance: false
-            - type: color
-              dataType: float
-              bufferName: ""
-              elements: 4
-              offset: 20
-              count: 16
-              normalized: true
-              perInstance: false
-          data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AACQQgAAkEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAkEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-        indices:
-          type: index_buffer
-          usage: dynamic
-          stride: 2
-          size: 108
-          count: 54
-          renderAttributes: true
-          instanceBuffer: false
-          attributes:
-            - type: index
-              dataType: unsigned_short
-              bufferName: ""
-              elements: 1
-              offset: 0
-              count: 54
-              normalized: true
-              perInstance: false
-          data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-        minBufferCount: 0
-        minIndicesCount: 0
         primitiveType: triangles
         vertexCount: 54
         aabb:
@@ -1897,7 +1182,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [1153.1564, 68.990746, 49.177002, 49.176964]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -1927,60 +1213,6 @@ entities:
             fakeBillboard: false
             cylindricalBillboard: false
           ui:
-            buffer:
-              type: vertex_buffer
-              usage: dynamic
-              stride: 36
-              size: 576
-              count: 16
-              renderAttributes: true
-              instanceBuffer: false
-              attributes:
-                - type: position
-                  dataType: float
-                  bufferName: ""
-                  elements: 3
-                  offset: 0
-                  count: 16
-                  normalized: true
-                  perInstance: false
-                - type: texcoord1
-                  dataType: float
-                  bufferName: ""
-                  elements: 2
-                  offset: 12
-                  count: 16
-                  normalized: true
-                  perInstance: false
-                - type: color
-                  dataType: float
-                  bufferName: ""
-                  elements: 4
-                  offset: 20
-                  count: 16
-                  normalized: true
-                  perInstance: false
-              data: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAEEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAEEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAAAAAAAAAAACAPwAAAAAAAIA/AACAPwAAgD8AAIA/AAAQQgAAEEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAQQgAAEEIAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAEEIAAAAAAAAAAAAAgD8AAIA/AACAPwAAgD8AAIA/
-            indices:
-              type: index_buffer
-              usage: dynamic
-              stride: 2
-              size: 108
-              count: 54
-              renderAttributes: true
-              instanceBuffer: false
-              attributes:
-                - type: index
-                  dataType: unsigned_short
-                  bufferName: ""
-                  elements: 1
-                  offset: 0
-                  count: 54
-                  normalized: true
-                  perInstance: false
-              data: BAAFAAYABAAGAAcAAAAIAAQAAAAEAAkACAAKAAUACAAFAAQACgABAAsACgALAAUABQALAA0ABQANAAYABgANAAIABgACAAwABwAGAAwABwAMAA4ADwAHAA4ADwAOAAMACQAEAAcACQAHAA8A
-            minBufferCount: 0
-            minIndicesCount: 0
             primitiveType: triangles
             vertexCount: 54
             aabb:
@@ -2020,7 +1252,8 @@ entities:
             usingAnchors: true
             panel: 0
             containerBoxIndex: -1
-            scissor: [1165.4506, 81.28499, 24.588501, 24.588478]
+            expand: true
+            stretch: 1
             ignoreScissor: false
             ignoreEvents: true
           image:
@@ -2029,3 +1262,4 @@ entities:
             patchMarginTop: 0
             patchMarginBottom: 0
             textureScaleFactor: 0
+shaderKeysHash: cffd5d103b19079546fc0cf65758dfcb5a5dfbe4

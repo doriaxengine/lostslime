@@ -3,25 +3,40 @@ name: Intro Scene
 scene:
   backgroundColor: [0.53, 0.81, 0.98, 1]
   shadowQuality: low
+  clusteredLighting: false
+  computeSkinning: false
   meshLodEnabled: true
   meshLodThreshold: 1
   depthPrepassEnabled: false
   lightState: off
   globalIlluminationIntensity: 0.1
   globalIlluminationColor: [1, 1, 1]
+  skyLightingIntensity: 1
+  skyLightingColor: [1, 1, 1]
   ambientLight2DIntensity: 1
   ambientLight2DColor: [1, 1, 1]
   shadow2DQuality: low
-  ssaoEnabled: false
-  ssaoRadius: 0.5
-  ssaoIntensity: 1
-  ssaoBias: 0.025
+  gtaoEnabled: false
+  gtaoRadius: 0.5
+  gtaoIntensity: 1
+  gtaoThinOccluders: 1
+  gtaoHalfResolution: false
   ssrEnabled: false
   ssrMaxDistance: 8
   ssrThickness: 0.5
   ssrMaxSteps: 48
   ssrIntensity: 1
   ssrBlur: 0
+  bloomEnabled: false
+  bloomThreshold: 0.8
+  bloomKnee: 0.5
+  bloomIntensity: 1
+  bloomRadius: 0.7
+  hdrEnabled: false
+  exposure: 1
+  gtaoFilterPath: auto
+  bloomFilterPath: auto
+  toneMapping: none
   gravity2D: [0, -9.81]
   gravity3D: [0, -9.81, 0]
   fixedResolutionEnabled: false
@@ -31,12 +46,14 @@ scene:
   enableUIEvents: not_set
 sceneType: scene_ui
 mainCamera: 0
+visibilityInherited: true
 maxValues:
   maxSubmeshes: 0
   maxTilemapTilesRect: 0
   maxTilemapTiles: 0
   maxExternalBuffers: 0
   maxSpriteFrames: 0
+  maxContainerBoxes: 0
   maxBones: 0
   maxShapes2D: 0
   maxShapePoints2D: 0
@@ -51,7 +68,21 @@ shaderKeys:
   - type: ui
     properties: 9
   - type: blit
+  - type: bloomdown
+  - type: bloomup
+  - type: tonemap
+  - type: bloomdowncompute
+  - type: bloomdowncompute
+    properties: 1
 cppScripts:
+  - path: scripts/MenuButton.cpp
+    headerPath: scripts/MenuButton.h
+    className: MenuButton
+    properties:
+      - name: action
+        isPtr: false
+      - name: targetScene
+        isPtr: false
   - path: scripts/MenuController.cpp
     headerPath: scripts/MenuController.h
     className: MenuController
@@ -68,14 +99,6 @@ cppScripts:
         isPtr: true
         ptrTypeName: doriax::Text
       - name: scorePrefix
-        isPtr: false
-  - path: scripts/MenuButton.cpp
-    headerPath: scripts/MenuButton.h
-    className: MenuButton
-    properties:
-      - name: action
-        isPtr: false
-      - name: targetScene
         isPtr: false
 bundles:
   - bundles/Sounds.bundle
@@ -189,7 +212,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 1280, 720]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       image:
@@ -219,22 +243,14 @@ entities:
         cylindricalBillboard: false
       ui:
         primitiveType: triangles
-        vertexCount: 60
+        vertexCount: 54
         aabb:
           min: [0, 0, 0]
           max: [493, 59.111115, 0]
         worldAABB:
           min: [388, 132, 0]
           max: [881, 191.11111, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFuture.ttf|76#9
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [0.16, 0.2, 0.3, 1]
         automaticFlipY: true
         flipY: false
@@ -257,7 +273,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -291,22 +308,14 @@ entities:
         cylindricalBillboard: false
       ui:
         primitiveType: triangles
-        vertexCount: 252
+        vertexCount: 216
         aabb:
           min: [0, 0, 0]
           max: [657, 23.333332, 0]
         worldAABB:
           min: [309, 220, 0]
           max: [966, 243.33333, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFutureNarrow.ttf|30#22
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [0.3, 0.36, 0.5, 1]
         automaticFlipY: true
         flipY: false
@@ -329,7 +338,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -430,6 +440,7 @@ entities:
         scalePressed: 1.02
         transitionTime: 0.1
         disabled: false
+        focusable: true
       uilayout:
         width: 300
         height: 84
@@ -447,7 +458,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [501.99997, 310, 276.00003, 56]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: false
       image:
@@ -503,15 +515,7 @@ entities:
             worldAABB:
               min: [590, 317, 0]
               max: [684, 343.44446, 0]
-            texture:
-              textureType: 2D
-              source: id
-              id: fonts/KenneyFuture.ttf|34#5
-              minFilter: linear
-              magFilter: linear
-              wrapU: repeat
-              wrapV: repeat
-              releaseDataAfterLoad: false
+            texture: ~
             color: [1, 1, 1, 1]
             automaticFlipY: true
             flipY: false
@@ -534,7 +538,8 @@ entities:
             usingAnchors: true
             panel: 0
             containerBoxIndex: -1
-            scissor: [501.99997, 310, 276.00003, 56]
+            expand: true
+            stretch: 1
             ignoreScissor: false
             ignoreEvents: true
           text:
@@ -568,22 +573,14 @@ entities:
         cylindricalBillboard: false
       ui:
         primitiveType: triangles
-        vertexCount: 828
+        vertexCount: 654
         aabb:
           min: [0, 0, 0]
           max: [784, 72.22222, 0]
         worldAABB:
           min: [246, 451, 0]
           max: [1030, 523.2222, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFutureNarrow.ttf|26#35
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [0.16, 0.2, 0.3, 1]
         automaticFlipY: true
         flipY: false
@@ -606,7 +603,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -640,22 +638,14 @@ entities:
         cylindricalBillboard: false
       ui:
         primitiveType: triangles
-        vertexCount: 288
+        vertexCount: 246
         aabb:
           min: [0, 0, 0]
           max: [560, 20.11111, 0]
         worldAABB:
           min: [358, 680, 0]
           max: [918, 700.1111, 0]
-        texture:
-          textureType: 2D
-          source: id
-          id: fonts/KenneyFutureNarrow.ttf|22#24
-          minFilter: linear
-          magFilter: linear
-          wrapU: repeat
-          wrapV: repeat
-          releaseDataAfterLoad: false
+        texture: ~
         color: [0.35, 0.45, 0.35, 1]
         automaticFlipY: true
         flipY: false
@@ -678,7 +668,8 @@ entities:
         usingAnchors: true
         panel: 0
         containerBoxIndex: -1
-        scissor: [0, 0, 0, 0]
+        expand: true
+        stretch: 1
         ignoreScissor: false
         ignoreEvents: true
       text:
@@ -691,3 +682,4 @@ entities:
         fixedHeight: false
         pivotBaseline: false
         pivotCentered: false
+shaderKeysHash: 47d16cd4f8039dfef3e2dd04037b462b9d0bb1dc
